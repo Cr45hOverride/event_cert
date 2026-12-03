@@ -1,0 +1,5 @@
+[03-Dec-2026 15:40:24 Asia/Kuala_Lumpur] PHP Fatal error:  Uncaught RuntimeException: Certificate not found. in C:\xampp\htdocs\event_cert\app\Services\CertificateService.php:111
+Stack trace:
+#0 Command line code(1): App\Services\CertificateService->regenerate(1, NULL)
+#1 {main}
+  thrown in C:\xampp\htdocs\event_cert\app\Services\CertificateService.php on line 111

@@ -1,0 +1,25 @@
+# Root .htaccess - Block direct access to sensitive directories and files
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block access to hidden files (.env, .git, etc.)
+    RewriteRule ^\. - [F,L]
+
+    # Block direct access to internal application folders
+    RewriteRule ^(app|config|database|storage|vendor)(/|$) - [F,L]
+
+    # If someone hits the project root directly, redirect to public/
+    RewriteRule ^$ public/ [L]
+</IfModule>
+
+<FilesMatch "^(\.env|\.env\.example|composer\.json|composer\.lock|README\.md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
