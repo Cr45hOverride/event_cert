@@ -28,7 +28,7 @@ class DashboardController
                     (SELECT COUNT(*) FROM attendance a WHERE a.event_id = e.id) AS registered_count,
                     (SELECT COUNT(*) FROM certificates c WHERE c.event_id = e.id AND c.status = 'active') AS cert_count
              FROM events e
-             ORDER BY e.event_date DESC, e.id DESC
+             ORDER BY e.start_date DESC, e.id DESC
              LIMIT 5"
         );
 
@@ -60,9 +60,9 @@ class DashboardController
 
         // Charts: Events by month (last 12 months)
         $eventsByMonth = Database::fetchAll(
-            "SELECT DATE_FORMAT(event_date, '%Y-%m') AS ym, COUNT(*) AS cnt
+            "SELECT DATE_FORMAT(start_date, '%Y-%m') AS ym, COUNT(*) AS cnt
              FROM events
-             WHERE event_date >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+             WHERE start_date >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
              GROUP BY ym
              ORDER BY ym ASC"
         );
@@ -83,8 +83,8 @@ class DashboardController
                     SUM(CASE WHEN a.attendance_status = 'Absent' THEN 1 ELSE 0 END) AS absent_cnt
              FROM events e
              LEFT JOIN attendance a ON a.event_id = e.id
-             GROUP BY e.id, e.event_name, e.event_date
-             ORDER BY e.event_date DESC
+             GROUP BY e.id, e.event_name, e.start_date
+             ORDER BY e.start_date DESC
              LIMIT 6"
         );
 

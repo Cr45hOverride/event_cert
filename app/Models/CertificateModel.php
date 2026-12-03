@@ -12,7 +12,7 @@ class CertificateModel
     {
         return Database::fetch(
             'SELECT c.*, p.full_name, p.ic_number, p.ic_number_normalized, p.email, p.phone,
-                    e.event_name, e.event_date, e.location
+                    e.event_name, e.start_date, e.end_date, e.location
              FROM certificates c
              JOIN participants p ON p.id = c.participant_id
              JOIN events e ON e.id = c.event_id
@@ -48,7 +48,7 @@ class CertificateModel
 
         return Database::fetchAll(
             'SELECT c.*, p.full_name, p.ic_number_normalized, p.email, p.phone,
-                    e.event_name, e.event_date, u.name AS generated_by_name
+                    e.event_name, e.start_date, e.end_date, u.name AS generated_by_name
              FROM certificates c
              JOIN participants p ON p.id = c.participant_id
              JOIN events e ON e.id = c.event_id

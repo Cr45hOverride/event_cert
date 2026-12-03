@@ -100,11 +100,11 @@ class ParticipantModel
     public static function getAttendedEvents(int $participantId): array
     {
         return Database::fetchAll(
-            'SELECT a.*, e.event_name, e.event_date, e.location, e.status AS event_status
+            'SELECT a.*, e.event_name, e.start_date, e.end_date, e.location, e.status AS event_status
              FROM attendance a
              JOIN events e ON e.id = a.event_id
              WHERE a.participant_id = ?
-             ORDER BY e.event_date DESC',
+             ORDER BY e.start_date DESC',
             [$participantId]
         );
     }
@@ -112,11 +112,11 @@ class ParticipantModel
     public static function getCertificates(int $participantId): array
     {
         return Database::fetchAll(
-            'SELECT c.*, e.event_name, e.event_date, e.location
+            'SELECT c.*, e.event_name, e.start_date, e.end_date, e.location
              FROM certificates c
              JOIN events e ON e.id = c.event_id
              WHERE c.participant_id = ?
-             ORDER BY e.event_date DESC, c.generated_at DESC',
+             ORDER BY e.start_date DESC, c.generated_at DESC',
             [$participantId]
         );
     }

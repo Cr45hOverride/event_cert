@@ -9,7 +9,17 @@ use App\Helpers\View;
                 <i class="bi bi-person-plus-fill me-1"></i>Participant Self-Registration
             </span>
             <h1 class="h2 fw-bold text-dark mb-2">Register for a KISMEC Event</h1>
-            <p class="text-muted mb-0">Select an active event and enter your participant information below.</p>
+            <p class="text-muted mb-0">
+                <?php if ($step === 'check_ic'): ?>
+                    Enter your Malaysian IC number to check your profile or register as a new participant.
+                <?php elseif ($step === 'existing_select_event'): ?>
+                    Your profile was found. Select an event below to complete your registration.
+                <?php elseif ($step === 'new_participant'): ?>
+                    New participant detected. Please complete your details and select an event.
+                <?php else: ?>
+                    Registration complete! You may download your certificate below.
+                <?php endif; ?>
+            </p>
         </div>
 
         <?php if (!empty($successMessage)): ?>
@@ -34,9 +44,64 @@ use App\Helpers\View;
             <div class="alert alert-warning glass-panel text-center mb-0">
                 <i class="bi bi-calendar-x me-2"></i>There are currently no active events open for registration.
             </div>
-        <?php else: ?>
+        <?php elseif ($step === 'check_ic' || $step === 'done'): ?>
+            <form method="post" action="<?= View::url('index.php') ?>" class="mx-auto" style="max-width: 500px;">
+                <?= Security::csrfField() ?>
+                <input type="hidden" name="action" value="check_ic">
+                <label for="ic_number" class="form-label fw-semibold">Malaysian IC Number <span class="text-danger">*</span></label>
+                <div class="input-group input-group-lg mb-2">
+                    <span class="input-group-text bg-white"><i class="bi bi-credit-card-2-front text-primary"></i></span>
+                    <input type="text" class="form-control" id="ic_number" name="ic_number" required maxlength="14"
+                           pattern="\d{6}-\d{2}-\d{4}" placeholder="e.g. 740911-08-5839" autocomplete="off" autofocus>
+                    <button type="submit" class="btn btn-kismec px-4">
+                        <i class="bi bi-arrow-right-circle me-1"></i>Continue
+                    </button>
+                </div>
+                <div class="form-text text-center">Format: xxxxxx-xx-xxxx</div>
+            </form>
+        <?php elseif ($step === 'existing_select_event' && $existingParticipant): ?>
+            <div class="glass-panel p-3 mb-4 bg-white bg-opacity-75">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold">Registered Participant</small>
+                        <div class="h5 fw-bold mb-1"><?= Security::e($existingParticipant['full_name']) ?></div>
+                        <div class="small text-muted">
+                            <strong>IC:</strong> <code><?= Security::e($existingParticipant['ic_number']) ?></code>
+                            <?php if (!empty($existingParticipant['phone'])): ?>
+                                &nbsp;&bull;&nbsp;<strong>Phone:</strong> <?= Security::e($existingParticipant['phone']) ?>
+                            <?php endif; ?>
+                            <?php if (!empty($existingParticipant['email'])): ?>
+                                &nbsp;&bull;&nbsp;<strong>Email:</strong> <?= Security::e($existingParticipant['email']) ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <a href="<?= View::url('index.php') ?>" class="btn btn-sm btn-outline-secondary">Change IC</a>
+                </div>
+            </div>
+
             <form method="post" action="<?= View::url('index.php') ?>">
                 <?= Security::csrfField() ?>
+                <input type="hidden" name="action" value="register_existing">
+                <div class="mb-4">
+                    <label for="event_id" class="form-label fw-semibold">Select Event <span class="text-danger">*</span></label>
+                    <select class="form-select" id="event_id" name="event_id" required>
+                        <option value="">-- Choose an Active Event --</option>
+                        <?php foreach ($activeEvents as $ev): ?>
+                            <?php $already = in_array((int) $ev['id'], $registeredEventIds, true); ?>
+                            <option value="<?= (int) $ev['id'] ?>" <?= $already ? 'disabled' : '' ?>>
+                                <?= Security::e($ev['event_name']) ?> (<?= Security::e(Security::formatEventDateRange($ev['start_date'], $ev['end_date'], 'd M Y')) ?>)<?= $already ? ' — [Already Registered]' : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-kismec w-100 py-2">
+                    <i class="bi bi-check-circle me-2"></i>Register &amp; Get Certificate
+                </button>
+            </form>
+        <?php elseif ($step === 'new_participant'): ?>
+            <form method="post" action="<?= View::url('index.php') ?>">
+                <?= Security::csrfField() ?>
+                <input type="hidden" name="action" value="register_new">
 
                 <div class="mb-3">
                     <label for="event_id" class="form-label fw-semibold">Select Event <span class="text-danger">*</span></label>
@@ -44,7 +109,7 @@ use App\Helpers\View;
                         <option value="">-- Choose an Active Event --</option>
                         <?php foreach ($activeEvents as $ev): ?>
                             <option value="<?= (int) $ev['id'] ?>">
-                                <?= Security::e($ev['event_name']) ?> (<?= Security::e(date('d M Y', strtotime($ev['event_date']))) ?><?= !empty($ev['location']) ? ' - ' . Security::e($ev['location']) : '' ?>)
+                                <?= Security::e($ev['event_name']) ?> (<?= Security::e(Security::formatEventDateRange($ev['start_date'], $ev['end_date'], 'd M Y')) ?><?= !empty($ev['location']) ? ' - ' . Security::e($ev['location']) : '' ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -53,14 +118,16 @@ use App\Helpers\View;
                 <div class="mb-3">
                     <label for="full_name" class="form-label fw-semibold">Full Name (as printed on certificate) <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="full_name" name="full_name" required maxlength="160"
-                           placeholder="e.g. Ahmad bin Ali">
+                           placeholder="e.g. Ahmad bin Ali" autofocus>
                 </div>
 
                 <div class="mb-3">
                     <label for="ic_number" class="form-label fw-semibold">Malaysian IC Number <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="ic_number" name="ic_number" required maxlength="14"
-                           pattern="\d{6}-\d{2}-\d{4}" placeholder="e.g. 740911-08-5839" autocomplete="off">
-                    <div class="form-text">Format: xxxxxx-xx-xxxx</div>
+                           pattern="\d{6}-\d{2}-\d{4}" value="<?= Security::e($checkedIc) ?>" readonly>
+                    <div class="form-text">
+                        Format: xxxxxx-xx-xxxx &bull; <a href="<?= View::url('index.php') ?>">Use a different IC</a>
+                    </div>
                 </div>
 
                 <div class="row g-3 mb-4">
@@ -78,7 +145,7 @@ use App\Helpers\View;
                 </div>
 
                 <button type="submit" class="btn btn-kismec w-100 py-2">
-                    <i class="bi bi-check-circle me-2"></i>Submit Registration
+                    <i class="bi bi-check-circle me-2"></i>Submit Registration &amp; Get Certificate
                 </button>
             </form>
         <?php endif; ?>

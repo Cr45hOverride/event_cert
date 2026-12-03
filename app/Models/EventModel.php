@@ -24,11 +24,11 @@ class EventModel
             $params[] = $filters['status'];
         }
         if (!empty($filters['date_from'])) {
-            $where[] = 'e.event_date >= ?';
+            $where[] = 'e.end_date >= ?';
             $params[] = $filters['date_from'];
         }
         if (!empty($filters['date_to'])) {
-            $where[] = 'e.event_date <= ?';
+            $where[] = 'e.start_date <= ?';
             $params[] = $filters['date_to'];
         }
 
@@ -39,14 +39,14 @@ class EventModel
                 FROM events e
                 LEFT JOIN users u ON u.id = e.created_by
                 WHERE " . implode(' AND ', $where) . '
-                ORDER BY e.event_date DESC, e.id DESC';
+                ORDER BY e.start_date DESC, e.id DESC';
 
         return Database::fetchAll($sql, $params);
     }
 
     public static function allForDropdown(): array
     {
-        return Database::fetchAll('SELECT id, event_name, event_date, status FROM events ORDER BY event_date DESC, id DESC');
+        return Database::fetchAll('SELECT id, event_name, start_date, end_date, status FROM events ORDER BY start_date DESC, id DESC');
     }
 
     public static function find(int $id): ?array
@@ -66,11 +66,12 @@ class EventModel
     public static function create(array $data, int $userId): int
     {
         return Database::insert(
-            'INSERT INTO events (event_name, event_date, description, location, status, created_by)
-             VALUES (?, ?, ?, ?, ?, ?)',
+            'INSERT INTO events (event_name, start_date, end_date, description, location, status, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['event_name'],
-                $data['event_date'],
+                $data['start_date'],
+                $data['end_date'],
                 $data['description'] ?: null,
                 $data['location'] ?: null,
                 $data['status'],
@@ -82,10 +83,11 @@ class EventModel
     public static function update(int $id, array $data): void
     {
         Database::execute(
-            'UPDATE events SET event_name = ?, event_date = ?, description = ?, location = ?, status = ? WHERE id = ?',
+            'UPDATE events SET event_name = ?, start_date = ?, end_date = ?, description = ?, location = ?, status = ? WHERE id = ?',
             [
                 $data['event_name'],
-                $data['event_date'],
+                $data['start_date'],
+                $data['end_date'],
                 $data['description'] ?: null,
                 $data['location'] ?: null,
                 $data['status'],

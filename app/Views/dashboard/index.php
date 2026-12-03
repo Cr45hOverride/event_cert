@@ -150,7 +150,7 @@ use App\Middleware\AuthMiddleware;
                     <?php else: foreach ($recentEvents as $ev): ?>
                         <tr>
                             <td class="fw-semibold"><?= Security::e($ev['event_name']) ?></td>
-                            <td><?= Security::e(date('d M Y', strtotime($ev['event_date']))) ?></td>
+                            <td><?= Security::e(Security::formatEventDateRange($ev['start_date'], $ev['end_date'], 'd M Y')) ?></td>
                             <td><span class="badge bg-<?= $ev['status'] === 'Active' ? 'primary' : ($ev['status'] === 'Completed' ? 'success' : 'secondary') ?>"><?= Security::e($ev['status']) ?></span></td>
                             <td><?= (int) $ev['cert_count'] ?> / <?= (int) $ev['registered_count'] ?></td>
                         </tr>

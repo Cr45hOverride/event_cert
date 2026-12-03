@@ -149,6 +149,28 @@ class Security
         return $digits;
     }
 
+    /**
+     * Format an event date range. If start_date == end_date (or end_date is empty), returns only start_date.
+     */
+    public static function formatEventDateRange(?string $startDate, ?string $endDate = null, string $format = 'd F Y'): string
+    {
+        if (empty($startDate)) {
+            return '';
+        }
+        $startTs = strtotime($startDate);
+        if ($startTs === false) {
+            return (string) $startDate;
+        }
+        if (empty($endDate) || $endDate === $startDate) {
+            return date($format, $startTs);
+        }
+        $endTs = strtotime($endDate);
+        if ($endTs === false) {
+            return date($format, $startTs);
+        }
+        return date($format, $startTs) . ' - ' . date($format, $endTs);
+    }
+
     public static function generateToken(int $bytes = 32): string
     {
         return bin2hex(random_bytes($bytes));

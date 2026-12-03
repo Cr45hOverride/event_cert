@@ -64,7 +64,7 @@ use App\Helpers\View;
                             <?= Security::e($ev['event_name']) ?>
                         </a>
                     </td>
-                    <td><?= Security::e(date('d M Y', strtotime($ev['event_date']))) ?></td>
+                    <td><?= Security::e(Security::formatEventDateRange($ev['start_date'], $ev['end_date'], 'd M Y')) ?></td>
                     <td><?= Security::e($ev['location'] ?: '-') ?></td>
                     <td>
                         <span class="badge bg-<?= $ev['status'] === 'Active' ? 'primary' : ($ev['status'] === 'Completed' ? 'success' : 'secondary') ?>">

@@ -55,7 +55,7 @@ class EmailService
         $rawToken = CertificateModel::createDownloadToken($certId, (int) ($appConfig['token_ttl_hours'] ?? 168));
         $downloadUrl = View::url('download.php?token=' . urlencode($rawToken));
 
-        $eventDate = date('d F Y', strtotime($certificate['event_date']));
+        $eventDate = Security::formatEventDateRange($certificate['start_date'] ?? '', $certificate['end_date'] ?? null);
         $subject = 'Your KISMEC Certificate Is Ready';
 
         $htmlBody = $this->buildEmailHtml(

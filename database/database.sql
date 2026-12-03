@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS `participants` (
 CREATE TABLE IF NOT EXISTS `events` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `event_name` VARCHAR(200) NOT NULL,
-  `event_date` DATE NOT NULL,
+  `start_date` DATE NOT NULL,
+  `end_date` DATE NOT NULL,
   `description` TEXT NULL,
   `location` VARCHAR(191) NULL,
   `status` ENUM('Active', 'Completed', 'Cancelled') NOT NULL DEFAULT 'Active',
@@ -63,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `events` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_events_date` (`event_date`),
+  KEY `idx_events_dates` (`start_date`, `end_date`),
   KEY `idx_events_status` (`status`),
   KEY `fk_events_created_by` (`created_by`),
   CONSTRAINT `fk_events_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE

@@ -10,7 +10,7 @@ use App\Helpers\View;
             </span>
             <h2 class="h4 fw-bold mb-1"><?= Security::e($event['event_name']) ?></h2>
             <div class="text-muted small">
-                <i class="bi bi-calendar3 me-1"></i><?= Security::e(date('d F Y', strtotime($event['event_date']))) ?>
+                <i class="bi bi-calendar3 me-1"></i><?= Security::e(Security::formatEventDateRange($event['start_date'], $event['end_date'])) ?>
                 <?php if (!empty($event['location'])): ?>
                     &nbsp;&bull;&nbsp;<i class="bi bi-geo-alt me-1"></i><?= Security::e($event['location']) ?>
                 <?php endif; ?>

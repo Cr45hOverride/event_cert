@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+require_once __DIR__ . '/Polyfills.php';
+
 use Throwable;
 
 class Bootstrap

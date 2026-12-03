@@ -14,12 +14,17 @@ $actionUrl = $isEdit ? View::url('events/edit.php?id=' . (int) $event['id']) : V
                    value="<?= Security::e($event['event_name'] ?? '') ?>" placeholder="e.g. AI Awareness Programme 2026">
         </div>
         <div class="row g-3 mb-3">
-            <div class="col-md-6">
-                <label for="event_date" class="form-label fw-semibold">Event Date <span class="text-danger">*</span></label>
-                <input type="date" class="form-control" id="event_date" name="event_date" required
-                       value="<?= Security::e($event['event_date'] ?? date('Y-m-d')) ?>">
+            <div class="col-md-4">
+                <label for="start_date" class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="start_date" name="start_date" required
+                       value="<?= Security::e($event['start_date'] ?? date('Y-m-d')) ?>">
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <label for="end_date" class="form-label fw-semibold">End Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="end_date" name="end_date" required
+                       value="<?= Security::e($event['end_date'] ?? ($event['start_date'] ?? date('Y-m-d'))) ?>">
+            </div>
+            <div class="col-md-4">
                 <label for="status" class="form-label fw-semibold">Status</label>
                 <select class="form-select" id="status" name="status">
                     <?php foreach (['Active', 'Completed', 'Cancelled'] as $st): ?>
@@ -28,6 +33,20 @@ $actionUrl = $isEdit ? View::url('events/edit.php?id=' . (int) $event['id']) : V
                 </select>
             </div>
         </div>
+        <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const s = document.getElementById('start_date');
+            const e = document.getElementById('end_date');
+            if (s && e) {
+                const sync = () => {
+                    e.min = s.value;
+                    if (e.value && e.value < s.value) e.value = s.value;
+                };
+                s.addEventListener('change', sync);
+                sync();
+            }
+        });
+        </script>
         <div class="mb-3">
             <label for="location" class="form-label fw-semibold">Location (Optional)</label>
             <input type="text" class="form-control" id="location" name="location" maxlength="191"

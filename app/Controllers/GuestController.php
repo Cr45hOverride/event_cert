@@ -49,11 +49,11 @@ class GuestController
 
             if ($participant) {
                 $rows = Database::fetchAll(
-                    "SELECT c.id, c.certificate_number, c.generated_at, e.event_name, e.event_date, e.location
+                    "SELECT c.id, c.certificate_number, c.generated_at, e.event_name, e.start_date, e.end_date, e.location
                      FROM certificates c
                      JOIN events e ON e.id = c.event_id
                      WHERE c.participant_id = ? AND c.status = 'active'
-                     ORDER BY e.event_date DESC, c.generated_at DESC",
+                     ORDER BY e.start_date DESC, c.generated_at DESC",
                     [(int) $participant['id']]
                 );
 
@@ -81,9 +81,13 @@ class GuestController
     public function register(): void
     {
         $activeEvents = Database::fetchAll(
-            "SELECT id, event_name, event_date, location FROM events WHERE status = 'Active' ORDER BY event_date ASC, id DESC"
+            "SELECT id, event_name, start_date, end_date, location FROM events WHERE status = 'Active' ORDER BY start_date ASC, id DESC"
         );
 
+        $step = 'check_ic';
+        $checkedIc = '';
+        $existingParticipant = null;
+        $registeredEventIds = [];
         $successMessage = null;
         $issuedCertificate = null;
         $downloadToken = null;
@@ -100,76 +104,154 @@ class GuestController
                 View::redirect('index.php');
             }
 
-            $eventId = (int) ($_POST['event_id'] ?? 0);
-            $fullName = trim((string) ($_POST['full_name'] ?? ''));
-            $icNumber = trim((string) ($_POST['ic_number'] ?? ''));
-            $phone = trim((string) ($_POST['phone'] ?? ''));
-            $email = trim((string) ($_POST['email'] ?? ''));
+            $action = (string) ($_POST['action'] ?? 'check_ic');
 
-            $event = EventModel::find($eventId);
-            if (!$event || $event['status'] !== 'Active') {
-                Session::setFlash('error', 'Please select a valid active event.');
-                View::redirect('index.php');
-            }
+            if ($action === 'check_ic') {
+                $rawIc = trim((string) ($_POST['ic_number'] ?? ''));
+                $icNorm = Security::normalizeIc($rawIc);
 
-            $icNorm = Security::normalizeIc($icNumber);
-            if ($fullName === '' || mb_strlen($fullName) > 160) {
-                Session::setFlash('error', 'Please enter your full name (max 160 characters).');
-                View::redirect('index.php');
-            }
-            if ($icNorm === '' || !Security::isValidMalaysianIc($icNorm)) {
-                Session::setFlash('error', 'Please enter a valid 12-digit Malaysian IC number in format xxxxxx-xx-xxxx.');
-                View::redirect('index.php');
-            }
-            if ($phone !== '' && !Security::isValidMalaysianPhone($phone)) {
-                Session::setFlash('error', 'Please enter a valid Malaysian phone number with hyphen (e.g. 019-4090980).');
-                View::redirect('index.php');
-            }
-            if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                Session::setFlash('error', 'Please enter a valid email address.');
-                View::redirect('index.php');
-            }
+                if ($icNorm === '' || !Security::isValidMalaysianIc($icNorm)) {
+                    Session::setFlash('error', 'Please enter a valid 12-digit Malaysian IC number in format xxxxxx-xx-xxxx.');
+                    View::redirect('index.php');
+                }
 
-            $existingParticipant = ParticipantModel::findByNormalizedIc($icNorm);
-            if ($existingParticipant) {
-                $participantId = (int) $existingParticipant['id'];
-                ParticipantModel::update($participantId, [
-                    'full_name' => $fullName,
-                    'ic_number' => $icNumber,
-                    'phone' => $phone !== '' ? $phone : ($existingParticipant['phone'] ?? ''),
-                    'email' => $email !== '' ? $email : ($existingParticipant['email'] ?? ''),
-                ]);
-            } else {
-                $participantId = ParticipantModel::create([
-                    'full_name' => $fullName,
-                    'ic_number' => $icNumber,
-                    'phone' => mb_substr($phone, 0, 30),
-                    'email' => mb_substr($email, 0, 191),
-                ]);
+                $checkedIc = Security::formatIc($icNorm);
+                $existingParticipant = ParticipantModel::findByNormalizedIc($icNorm);
+
+                if ($existingParticipant) {
+                    Session::start();
+                    $_SESSION['guest_reg_ic'] = $icNorm;
+                    $step = 'existing_select_event';
+                    $rows = Database::fetchAll(
+                        'SELECT event_id FROM attendance WHERE participant_id = ?',
+                        [(int) $existingParticipant['id']]
+                    );
+                    $registeredEventIds = array_map(static fn (array $r): int => (int) $r['event_id'], $rows);
+                } else {
+                    $step = 'new_participant';
+                }
+            } elseif ($action === 'register_existing') {
+                Session::start();
+                $icNorm = (string) ($_SESSION['guest_reg_ic'] ?? '');
+                $eventId = (int) ($_POST['event_id'] ?? 0);
+
+                $existingParticipant = $icNorm !== '' ? ParticipantModel::findByNormalizedIc($icNorm) : null;
+                if (!$existingParticipant) {
+                    Session::setFlash('error', 'Session expired. Please enter your IC number again.');
+                    View::redirect('index.php');
+                }
+
+                $event = EventModel::find($eventId);
+                if (!$event || $event['status'] !== 'Active') {
+                    Session::setFlash('error', 'Please select a valid active event.');
+                    $step = 'existing_select_event';
+                    $checkedIc = Security::formatIc($icNorm);
+                } else {
+                    $participantId = (int) $existingParticipant['id'];
+                    if (AttendanceModel::exists($eventId, $participantId)) {
+                        Session::setFlash('error', 'You are already registered for "' . $event['event_name'] . '". Retrieve your certificate below.');
+                        View::redirect('cert.php');
+                    }
+
+                    $attId = AttendanceModel::register($eventId, $participantId, 'Present');
+                    AuditLogModel::record(
+                        null,
+                        'GUEST_REGISTER',
+                        'attendance',
+                        $attId,
+                        "Returning guest registered (Present) for event #{$eventId} ({$event['event_name']})"
+                    );
+
+                    try {
+                        $issuedCertificate = (new CertificateService())->issueForParticipant($eventId, $participantId, null, true);
+                        $downloadToken = CertificateModel::createDownloadToken((int) $issuedCertificate['id'], 1);
+                        $successMessage = 'Welcome back, ' . $existingParticipant['full_name'] . '! Your registration for "' . $event['event_name'] . '" is confirmed (Present) and your certificate is ready.';
+                    } catch (\Throwable $e) {
+                        error_log('Guest registration certificate error: ' . $e->getMessage());
+                        $successMessage = 'Welcome back, ' . $existingParticipant['full_name'] . '! Your registration for "' . $event['event_name'] . '" is confirmed (Present). Please retrieve your certificate shortly via Retrieve Certificate.';
+                    }
+                    unset($_SESSION['guest_reg_ic']);
+                    $step = 'done';
+                }
+            } elseif ($action === 'register_new') {
+                $eventId = (int) ($_POST['event_id'] ?? 0);
+                $fullName = trim((string) ($_POST['full_name'] ?? ''));
+                $icNumber = trim((string) ($_POST['ic_number'] ?? ''));
+                $phone = trim((string) ($_POST['phone'] ?? ''));
+                $email = trim((string) ($_POST['email'] ?? ''));
+
+                $icNorm = Security::normalizeIc($icNumber);
+                $checkedIc = Security::formatIc($icNorm);
+
+                $event = EventModel::find($eventId);
+                if (!$event || $event['status'] !== 'Active') {
+                    Session::setFlash('error', 'Please select a valid active event.');
+                    View::redirect('index.php');
+                }
+                if ($fullName === '' || mb_strlen($fullName) > 160) {
+                    Session::setFlash('error', 'Please enter your full name (max 160 characters).');
+                    View::redirect('index.php');
+                }
+                if ($icNorm === '' || !Security::isValidMalaysianIc($icNorm)) {
+                    Session::setFlash('error', 'Please enter a valid 12-digit Malaysian IC number in format xxxxxx-xx-xxxx.');
+                    View::redirect('index.php');
+                }
+                if ($phone !== '' && !Security::isValidMalaysianPhone($phone)) {
+                    Session::setFlash('error', 'Please enter a valid Malaysian phone number with hyphen (e.g. 019-4090980).');
+                    View::redirect('index.php');
+                }
+                if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    Session::setFlash('error', 'Please enter a valid email address.');
+                    View::redirect('index.php');
+                }
+
+                // Safely handle existing IC even if submitted directly
+                $existingParticipant = ParticipantModel::findByNormalizedIc($icNorm);
+                if ($existingParticipant) {
+                    $participantId = (int) $existingParticipant['id'];
+                    $displayName = $existingParticipant['full_name'];
+                } else {
+                    $participantId = ParticipantModel::create([
+                        'full_name' => $fullName,
+                        'ic_number' => $icNumber,
+                        'phone' => mb_substr($phone, 0, 30),
+                        'email' => mb_substr($email, 0, 191),
+                    ]);
+                    $displayName = $fullName;
+                }
+
+                if (AttendanceModel::exists($eventId, $participantId)) {
+                    Session::setFlash('error', 'You are already registered for "' . $event['event_name'] . '". Retrieve your certificate below.');
+                    View::redirect('cert.php');
+                }
+
+                $attId = AttendanceModel::register($eventId, $participantId, 'Present');
+                AuditLogModel::record(
+                    null,
+                    'GUEST_REGISTER',
+                    'attendance',
+                    $attId,
+                    "Guest self-registered (Present) for event #{$eventId} ({$event['event_name']})"
+                );
+
+                try {
+                    $issuedCertificate = (new CertificateService())->issueForParticipant($eventId, $participantId, null, true);
+                    $downloadToken = CertificateModel::createDownloadToken((int) $issuedCertificate['id'], 1);
+                    $successMessage = 'Thank you, ' . $displayName . '! Your registration for "' . $event['event_name'] . '" is confirmed (Present) and your certificate is ready.';
+                } catch (\Throwable $e) {
+                    error_log('Guest registration certificate error: ' . $e->getMessage());
+                    $successMessage = 'Thank you, ' . $displayName . '! Your registration for "' . $event['event_name'] . '" is confirmed (Present). Please retrieve your certificate shortly via Retrieve Certificate.';
+                }
+                $step = 'done';
             }
-
-            if (AttendanceModel::exists($eventId, $participantId)) {
-                Session::setFlash('error', 'You are already registered for "' . $event['event_name'] . '". Please retrieve your certificate below.');
-                View::redirect('cert.php');
-            }
-
-            $attId = AttendanceModel::register($eventId, $participantId, 'Present');
-            AuditLogModel::record(
-                null,
-                'GUEST_REGISTER',
-                'attendance',
-                $attId,
-                "Guest self-registered (Present) for event #{$eventId} ({$event['event_name']})"
-            );
-
-            $issuedCertificate = (new CertificateService())->issueForParticipant($eventId, $participantId, null, true);
-            $downloadToken = CertificateModel::createDownloadToken((int) $issuedCertificate['id'], 1);
-
-            $successMessage = 'Thank you, ' . $fullName . '! Your registration for "' . $event['event_name'] . '" is confirmed (Present) and your certificate is ready.';
         }
 
         View::render('guest/register', [
             'pageTitle' => 'Event Registration | KISMEC Digital Certificate Portal',
+            'step' => $step,
+            'checkedIc' => $checkedIc,
+            'existingParticipant' => $existingParticipant,
+            'registeredEventIds' => $registeredEventIds,
             'activeEvents' => $activeEvents,
             'successMessage' => $successMessage,
             'issuedCertificate' => $issuedCertificate,

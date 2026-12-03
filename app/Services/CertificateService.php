@@ -72,8 +72,16 @@ class CertificateService
         );
 
         if ($sendNotifications) {
-            $this->emailService->sendCertificateNotification($cert);
-            $this->whatsAppService->sendCertificateNotification($cert);
+            try {
+                $this->emailService->sendCertificateNotification($cert);
+            } catch (\Throwable $e) {
+                error_log('Certificate email notification error: ' . $e->getMessage());
+            }
+            try {
+                $this->whatsAppService->sendCertificateNotification($cert);
+            } catch (\Throwable $e) {
+                error_log('Certificate WhatsApp notification error: ' . $e->getMessage());
+            }
         }
 
         return $cert;

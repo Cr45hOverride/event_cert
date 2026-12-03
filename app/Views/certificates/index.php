@@ -11,7 +11,7 @@ use App\Middleware\AuthMiddleware;
                 <option value="">All Events</option>
                 <?php foreach ($events as $ev): ?>
                     <option value="<?= (int) $ev['id'] ?>" <?= $eventId === (int) $ev['id'] ? 'selected' : '' ?>>
-                        <?= Security::e($ev['event_name']) ?> (<?= Security::e(date('d M Y', strtotime($ev['event_date']))) ?>)
+                        <?= Security::e($ev['event_name']) ?> (<?= Security::e(Security::formatEventDateRange($ev['start_date'], $ev['end_date'], 'd M Y')) ?>)
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -75,7 +75,7 @@ use App\Middleware\AuthMiddleware;
                     </td>
                     <td>
                         <div><?= Security::e($c['event_name']) ?></div>
-                        <small class="text-muted"><?= Security::e(date('d M Y', strtotime($c['event_date']))) ?></small>
+                        <small class="text-muted"><?= Security::e(Security::formatEventDateRange($c['start_date'], $c['end_date'], 'd M Y')) ?></small>
                     </td>
                     <td class="small"><?= Security::e(date('d M Y H:i', strtotime($c['generated_at']))) ?></td>
                     <td><span class="badge bg-light text-dark border">v<?= (int) $c['template_version'] ?></span></td>

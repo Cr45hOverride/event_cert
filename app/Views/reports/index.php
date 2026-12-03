@@ -81,7 +81,7 @@ $csvQuery = http_build_query(array_merge($_GET, ['type' => $type, 'export' => 'c
                 <?php else: foreach ($rows as $r): ?>
                     <tr>
                         <td class="fw-semibold"><?= Security::e($r['event_name']) ?></td>
-                        <td><?= Security::e(date('d M Y', strtotime($r['event_date']))) ?></td>
+                        <td><?= Security::e(Security::formatEventDateRange($r['start_date'], $r['end_date'], 'd M Y')) ?></td>
                         <td><?= Security::e($r['location'] ?: '-') ?></td>
                         <td><?= Security::e($r['event_status']) ?></td>
                         <td><?= (int) $r['total_registered'] ?></td>
@@ -98,7 +98,7 @@ $csvQuery = http_build_query(array_merge($_GET, ['type' => $type, 'export' => 'c
                 <?php else: foreach ($rows as $r): ?>
                     <tr>
                         <td><?= Security::e($r['event_name']) ?></td>
-                        <td><?= Security::e(date('d M Y', strtotime($r['event_date']))) ?></td>
+                        <td><?= Security::e(Security::formatEventDateRange($r['start_date'], $r['end_date'], 'd M Y')) ?></td>
                         <td class="fw-semibold"><?= Security::e($r['full_name']) ?></td>
                         <td><code><?= Security::e(Security::maskIc($r['ic_number_normalized'])) ?></code></td>
                         <td><span class="badge bg-<?= $r['attendance_status'] === 'Present' ? 'success' : 'secondary' ?>"><?= Security::e($r['attendance_status']) ?></span></td>
@@ -116,7 +116,7 @@ $csvQuery = http_build_query(array_merge($_GET, ['type' => $type, 'export' => 'c
                         <td class="fw-semibold"><?= Security::e($r['full_name']) ?></td>
                         <td><code><?= Security::e(Security::maskIc($r['ic_number_normalized'])) ?></code></td>
                         <td><?= Security::e($r['event_name']) ?></td>
-                        <td><?= Security::e(date('d M Y', strtotime($r['event_date']))) ?></td>
+                        <td><?= Security::e(Security::formatEventDateRange($r['start_date'], $r['end_date'], 'd M Y')) ?></td>
                         <td><?= Security::e(date('d M Y H:i', strtotime($r['generated_at']))) ?></td>
                     </tr>
                 <?php endforeach; endif; ?>

@@ -61,7 +61,7 @@ class WhatsAppService
         $appConfig = $GLOBALS['appConfig'] ?? require dirname(__DIR__, 2) . '/config/app.php';
         $rawToken = CertificateModel::createDownloadToken($certId, (int) ($appConfig['token_ttl_hours'] ?? 168));
         $downloadUrl = View::url('download.php?token=' . urlencode($rawToken));
-        $eventDate = date('d F Y', strtotime($certificate['event_date']));
+        $eventDate = Security::formatEventDateRange($certificate['start_date'] ?? '', $certificate['end_date'] ?? null);
 
         // Approved WhatsApp Business Cloud API template message payload
         $payload = [

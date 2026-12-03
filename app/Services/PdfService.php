@@ -40,6 +40,15 @@ class PdfService
         $options->set('isRemoteEnabled', false);
         $options->set('defaultFont', 'DejaVu Sans');
 
+        $cacheDir = $appConfig['storage_path'] . '/cache';
+        if (!is_dir($cacheDir)) {
+            @mkdir($cacheDir, 0755, true);
+        }
+        if (is_dir($cacheDir) && is_writable($cacheDir)) {
+            $options->set('tempDir', $cacheDir);
+            $options->set('fontCache', $cacheDir);
+        }
+
         $dompdf = new Dompdf($options);
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper('A4', 'landscape');
@@ -49,11 +58,15 @@ class PdfService
 
         if ($saveToStorage) {
             if (!is_dir($storagePath)) {
-                mkdir($storagePath, 0755, true);
+                @mkdir($storagePath, 0755, true);
             }
-            $safeFilename = preg_replace('/[^A-Za-z0-9_-]/', '_', $certificate['certificate_number']) . '.pdf';
-            $fullPath = $storagePath . '/' . $safeFilename;
-            file_put_contents($fullPath, $pdfBytes);
+            if (is_dir($storagePath) && is_writable($storagePath)) {
+                $safeFilename = preg_replace('/[^A-Za-z0-9_-]/', '_', $certificate['certificate_number']) . '.pdf';
+                $fullPath = $storagePath . '/' . $safeFilename;
+                @file_put_contents($fullPath, $pdfBytes);
+            } else {
+                error_log('PdfService warning: storage/certificates is not writable; serving PDF on-demand.');
+            }
         }
 
         return $pdfBytes;

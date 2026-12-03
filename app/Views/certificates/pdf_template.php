@@ -4,7 +4,7 @@
  * ----------------------------------------------------
  * Available variables passed from App\Services\PdfService:
  *   $certificate       (array)  Database row: full_name, ic_number_normalized, event_name,
- *                               event_date, location, certificate_number, generated_at
+ *                               start_date, end_date, location, certificate_number, generated_at
  *   $logoDataUri       (string) Base64 data URI of public/img/kismec.png
  *   $signatureDataUri  (string) Base64 data URI of public/img/signature.png
  *   $heading           (string) Configurable in Admin -> System Settings
@@ -22,8 +22,8 @@
 
 use App\Helpers\Security;
 
-// Format event date (e.g. "12 March 2026") and IC number (xxxxxx-xx-xxxx)
-$formattedDate = date('d F Y', strtotime($certificate['event_date']));
+// Format event date range (shows single date if start_date == end_date, else "start_date - end_date")
+$formattedDate = Security::formatEventDateRange($certificate['start_date'] ?? '', $certificate['end_date'] ?? null);
 $formattedIc = Security::formatIc($certificate['ic_number_normalized'] ?? $certificate['ic_number']);
 ?>
 <!DOCTYPE html>
@@ -216,7 +216,8 @@ $formattedIc = Security::formatIc($certificate['ic_number_normalized'] ?? $certi
         .sig-block {
             text-align: center;
             width: 72mm;
-            margin: 0 4mm 0 auto; /* Align signature block to the right side */
+            margin: 0 4mm 0 auto;
+            /* Align signature block to the right side */
         }
 
         .sig-img {

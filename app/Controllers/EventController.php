@@ -95,6 +95,20 @@ class EventController
         }
 
         EventModel::update($id, $data);
+
+        // Invalidate cached PDFs for this event so updated name/dates/location appear on next download
+        $appConfig = $GLOBALS['appConfig'] ?? require dirname(__DIR__, 2) . '/config/app.php';
+        $certDir = $appConfig['storage_path'] . '/certificates';
+        $certs = \App\Helpers\Database::fetchAll('SELECT pdf_path FROM certificates WHERE event_id = ?', [$id]);
+        foreach ($certs as $c) {
+            if (!empty($c['pdf_path'])) {
+                $file = $certDir . '/' . basename((string) $c['pdf_path']);
+                if (is_file($file)) {
+                    @unlink($file);
+                }
+            }
+        }
+
         AuditLogModel::record((int) $user['id'], 'UPDATE', 'events', $id, 'Updated event: ' . $data['event_name']);
 
         Session::setFlash('success', 'Event updated successfully.');
@@ -147,7 +161,8 @@ class EventController
     private function validateEventInput(): ?array
     {
         $name = trim((string) ($_POST['event_name'] ?? ''));
-        $date = trim((string) ($_POST['event_date'] ?? ''));
+        $startDate = trim((string) ($_POST['start_date'] ?? ''));
+        $endDate = trim((string) ($_POST['end_date'] ?? ''));
         $description = trim((string) ($_POST['description'] ?? ''));
         $location = trim((string) ($_POST['location'] ?? ''));
         $status = trim((string) ($_POST['status'] ?? 'Active'));
@@ -156,8 +171,12 @@ class EventController
             Session::setFlash('error', 'Event name is required (max 200 characters).');
             return null;
         }
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            Session::setFlash('error', 'Please provide a valid event date (YYYY-MM-DD).');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $endDate)) {
+            Session::setFlash('error', 'Please provide valid Start Date and End Date (YYYY-MM-DD).');
+            return null;
+        }
+        if ($endDate < $startDate) {
+            Session::setFlash('error', 'End Date must be equal to or greater than Start Date.');
             return null;
         }
         if (!in_array($status, ['Active', 'Completed', 'Cancelled'], true)) {
@@ -166,7 +185,8 @@ class EventController
 
         return [
             'event_name' => $name,
-            'event_date' => $date,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
             'description' => $description,
             'location' => mb_substr($location, 0, 191),
             'status' => $status,

@@ -11,7 +11,7 @@ use App\Helpers\View;
                     <option value="">-- No events available --</option>
                 <?php else: foreach ($events as $ev): ?>
                     <option value="<?= (int) $ev['id'] ?>" <?= ($selectedEvent && (int) $selectedEvent['id'] === (int) $ev['id']) ? 'selected' : '' ?>>
-                        <?= Security::e($ev['event_name']) ?> (<?= Security::e(date('d M Y', strtotime($ev['event_date']))) ?> - <?= Security::e($ev['status']) ?>)
+                        <?= Security::e($ev['event_name']) ?> (<?= Security::e(Security::formatEventDateRange($ev['start_date'], $ev['end_date'], 'd M Y')) ?> - <?= Security::e($ev['status']) ?>)
                     </option>
                 <?php endforeach; endif; ?>
             </select>

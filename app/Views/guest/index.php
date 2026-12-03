@@ -67,7 +67,7 @@ use App\Helpers\View;
                     <?php foreach ($certificates as $cert): ?>
                         <tr>
                             <td class="fw-semibold"><?= Security::e($cert['event_name']) ?></td>
-                            <td><?= Security::e(date('d F Y', strtotime($cert['event_date']))) ?></td>
+                            <td><?= Security::e(Security::formatEventDateRange($cert['start_date'], $cert['end_date'])) ?></td>
                             <td><code><?= Security::e($cert['certificate_number']) ?></code></td>
                             <td class="text-end">
                                 <form method="post" action="<?= View::url('download.php') ?>" class="d-inline">

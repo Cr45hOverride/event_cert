@@ -56,12 +56,13 @@ class ReportController
             $params[] = $filters['event_id'];
         }
         if ($filters['event_date'] !== '') {
-            $where[] = 'e.event_date = ?';
+            $where[] = '(e.start_date <= ? AND e.end_date >= ?)';
+            $params[] = $filters['event_date'];
             $params[] = $filters['event_date'];
         }
 
         if ($type === 'participation') {
-            $sql = "SELECT e.event_name, e.event_date, e.location, e.status AS event_status,
+            $sql = "SELECT e.event_name, e.start_date, e.end_date, e.location, e.status AS event_status,
                            COUNT(a.id) AS total_registered,
                            SUM(CASE WHEN a.attendance_status = 'Present' THEN 1 ELSE 0 END) AS total_present,
                            SUM(CASE WHEN a.attendance_status = 'Absent' THEN 1 ELSE 0 END) AS total_absent,
@@ -70,8 +71,8 @@ class ReportController
                     LEFT JOIN attendance a ON a.event_id = e.id
                     LEFT JOIN certificates c ON c.event_id = e.id AND c.participant_id = a.participant_id AND c.status = 'active'
                     WHERE " . implode(' AND ', $where) . '
-                    GROUP BY e.id, e.event_name, e.event_date, e.location, e.status
-                    ORDER BY e.event_date DESC';
+                    GROUP BY e.id, e.event_name, e.start_date, e.end_date, e.location, e.status
+                    ORDER BY e.start_date DESC';
             return Database::fetchAll($sql, $params);
         }
 
@@ -90,7 +91,7 @@ class ReportController
         }
 
         if ($type === 'attendance') {
-            $sql = 'SELECT e.event_name, e.event_date, p.full_name, p.ic_number_normalized, p.email, p.phone,
+            $sql = 'SELECT e.event_name, e.start_date, e.end_date, p.full_name, p.ic_number_normalized, p.email, p.phone,
                            a.attendance_status, a.attendance_date,
                            IFNULL(c.certificate_number, "Not Issued") AS certificate_number
                     FROM attendance a
@@ -98,14 +99,14 @@ class ReportController
                     JOIN participants p ON p.id = a.participant_id
                     LEFT JOIN certificates c ON c.event_id = a.event_id AND c.participant_id = a.participant_id
                     WHERE ' . implode(' AND ', $where) . '
-                    ORDER BY e.event_date DESC, p.full_name ASC';
+                    ORDER BY e.start_date DESC, p.full_name ASC';
             return Database::fetchAll($sql, $params);
         }
 
         if ($type === 'certificates') {
             $sql = 'SELECT c.certificate_number, c.generated_at, c.template_version, c.status,
                            p.full_name, p.ic_number_normalized, p.email,
-                           e.event_name, e.event_date
+                           e.event_name, e.start_date, e.end_date
                     FROM certificates c
                     JOIN participants p ON p.id = c.participant_id
                     JOIN events e ON e.id = c.event_id
@@ -120,7 +121,7 @@ class ReportController
         $params[] = $channel;
 
         $sql = 'SELECT nl.notification_type, nl.recipient, nl.status, nl.provider_response, nl.sent_at, nl.created_at,
-                       p.full_name, c.certificate_number, e.event_name, e.event_date
+                       p.full_name, c.certificate_number, e.event_name, e.start_date, e.end_date
                 FROM notification_logs nl
                 JOIN participants p ON p.id = nl.participant_id
                 JOIN certificates c ON c.id = nl.certificate_id

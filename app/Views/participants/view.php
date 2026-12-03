@@ -31,7 +31,7 @@ use App\Helpers\View;
                     <?php else: foreach ($events as $ev): ?>
                         <tr>
                             <td><?= Security::e($ev['event_name']) ?></td>
-                            <td><?= Security::e(date('d M Y', strtotime($ev['event_date']))) ?></td>
+                            <td><?= Security::e(Security::formatEventDateRange($ev['start_date'], $ev['end_date'], 'd M Y')) ?></td>
                             <td><span class="badge bg-<?= $ev['attendance_status'] === 'Present' ? 'success' : 'secondary' ?>"><?= Security::e($ev['attendance_status']) ?></span></td>
                         </tr>
                     <?php endforeach; endif; ?>
