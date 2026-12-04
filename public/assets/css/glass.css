@@ -283,6 +283,15 @@ body {
     flex-direction: column;
 }
 
+.guest-brand-logo {
+    height: 44px;
+    width: auto;
+}
+
+.guest-brand-sub {
+    font-size: 0.78rem;
+}
+
 .guest-card {
     background: var(--glass-bg-strong);
     backdrop-filter: blur(22px);
@@ -290,6 +299,35 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.75);
     border-radius: 24px;
     box-shadow: 0 24px 48px rgba(10, 37, 64, 0.14);
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+    body {
+        background-attachment: scroll;
+    }
+    .guest-brand-logo {
+        height: 36px;
+    }
+    .guest-brand-sub {
+        font-size: 0.72rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .guest-card {
+        border-radius: 18px;
+    }
+    .guest-card h1 {
+        font-size: 1.4rem;
+    }
+    .guest-hero .form-control,
+    .guest-hero .form-select {
+        font-size: 1rem;
+    }
 }
 
 /* Responsive Sidebar */

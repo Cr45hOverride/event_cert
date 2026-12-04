@@ -21,30 +21,37 @@ $pdpaNotice = SettingModel::get('pdpa_notice', '');
     <link href="<?= View::asset('css/glass.css') ?>" rel="stylesheet">
 </head>
 <body class="guest-hero">
-<nav class="glass-header py-3">
-    <div class="container d-flex align-items-center justify-content-between">
-        <a href="<?= View::url('index.php') ?>" class="d-flex align-items-center gap-3 text-decoration-none">
-            <img src="<?= View::url('img/kismec.png') ?>" alt="KISMEC Logo" style="height: 44px;">
+<nav class="navbar navbar-expand-md glass-header py-2 py-md-3">
+    <div class="container">
+        <a href="<?= View::url('index.php') ?>" class="navbar-brand d-flex align-items-center gap-2 gap-sm-3 text-decoration-none me-2 py-0">
+            <img src="<?= View::url('img/kismec.png') ?>" alt="KISMEC Logo" class="guest-brand-logo">
             <div>
-                <div class="fw-bold text-dark lh-sm">KISMEC</div>
-                <small class="text-muted">Digital Certificate Portal</small>
+                <div class="fw-bold text-dark lh-sm fs-6">KISMEC</div>
+                <small class="text-muted d-block lh-sm guest-brand-sub">Digital Certificate Portal</small>
             </div>
         </a>
-        <div class="d-flex align-items-center gap-2">
-            <a href="<?= View::url('index.php') ?>" class="btn btn-sm btn-kismec rounded-pill px-3">
-                <i class="bi bi-person-plus me-1"></i>Event Registration
-            </a>
-            <a href="<?= View::url('cert.php') ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                <i class="bi bi-award me-1"></i>Retrieve Certificate
-            </a>
-            <a href="<?= View::url('login.php') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                <i class="bi bi-shield-lock me-1"></i>Admin Login
-            </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#guestNavMenu" aria-controls="guestNavMenu" aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end mt-3 mt-md-0" id="guestNavMenu">
+            <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2">
+                <a href="<?= View::url('index.php') ?>" class="btn btn-sm btn-kismec rounded-pill px-3 py-2 py-md-1">
+                    <i class="bi bi-person-plus me-1"></i>Event Registration
+                </a>
+                <a href="<?= View::url('cert.php') ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 py-md-1">
+                    <i class="bi bi-award me-1"></i>Retrieve Certificate
+                </a>
+                <a href="<?= View::url('login.php') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-2 py-md-1">
+                    <i class="bi bi-shield-lock me-1"></i>Admin Login
+                </a>
+            </div>
         </div>
     </div>
 </nav>
 
-<main class="container my-auto py-4 py-lg-5">
+<main class="container my-auto py-3 py-sm-4 py-lg-5">
     <?php if (!empty($flash['error'])): ?>
         <div class="alert alert-danger glass-panel mx-auto mb-4" style="max-width: 780px;">
             <i class="bi bi-exclamation-triangle-fill me-2"></i><?= Security::e($flash['error']) ?>

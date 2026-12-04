@@ -3,7 +3,7 @@ use App\Helpers\Security;
 use App\Helpers\View;
 ?>
 <div class="mx-auto" style="max-width: 820px;">
-    <div class="guest-card p-4 p-md-5 mb-4">
+    <div class="guest-card p-3 p-sm-4 p-md-5 mb-4">
         <div class="text-center mb-4">
             <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-2 mb-3">
                 <i class="bi bi-patch-check-fill me-1"></i>Official Certificate Verification &amp; Retrieval
@@ -15,11 +15,13 @@ use App\Helpers\View;
         <form method="post" action="<?= View::url('cert.php') ?>" class="mx-auto" style="max-width: 520px;">
             <?= Security::csrfField() ?>
             <label for="ic_number" class="form-label fw-semibold">Enter Your Malaysian IC Number</label>
-            <div class="input-group input-group-lg mb-2">
-                <span class="input-group-text bg-white"><i class="bi bi-credit-card-2-front text-primary"></i></span>
-                <input type="text" class="form-control" id="ic_number" name="ic_number" required maxlength="14"
-                       placeholder="e.g. 740911-08-5839" autocomplete="off">
-                <button type="submit" class="btn btn-kismec px-4">
+            <div class="d-flex flex-column flex-sm-row gap-2 mb-2">
+                <div class="input-group input-group-lg flex-grow-1">
+                    <span class="input-group-text bg-white"><i class="bi bi-credit-card-2-front text-primary"></i></span>
+                    <input type="text" class="form-control" id="ic_number" name="ic_number" required maxlength="14"
+                           inputmode="numeric" placeholder="e.g. 780800-01-1234" autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-kismec btn-lg px-4 flex-shrink-0">
                     <i class="bi bi-search me-1"></i>Retrieve
                 </button>
             </div>
@@ -42,7 +44,7 @@ use App\Helpers\View;
             <p class="mb-0 fw-medium"><?= Security::e($notFoundMessage) ?></p>
         </div>
     <?php elseif ($searched && !empty($certificates)): ?>
-        <div class="guest-card p-4 p-md-5">
+        <div class="guest-card p-3 p-sm-4 p-md-5">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
                     <small class="text-muted text-uppercase fw-bold">Participant</small>

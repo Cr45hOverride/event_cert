@@ -16,7 +16,7 @@ $actionUrl = $isEdit ? View::url('participants/edit.php?id=' . (int) $participan
         <div class="mb-3">
             <label for="ic_number" class="form-label fw-semibold">Malaysian IC Number <span class="text-danger">*</span></label>
             <input type="text" class="form-control" id="ic_number" name="ic_number" required maxlength="14"
-                   pattern="\d{6}-\d{2}-\d{4}" value="<?= Security::e($participant['ic_number'] ?? '') ?>" placeholder="e.g. 740911-08-5839">
+                   pattern="\d{6}-\d{2}-\d{4}" value="<?= Security::e($participant['ic_number'] ?? '') ?>" placeholder="e.g. 780800-01-1234">
             <div class="form-text">Format: xxxxxx-xx-xxxx</div>
         </div>
         <div class="row g-3 mb-3">

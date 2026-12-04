@@ -17,7 +17,7 @@ A production-ready PHP 8.2–8.4 & MySQL 5.7.x+ web application for managing KIS
 
 ## Features
 
-- **Glassmorphism UI**: Responsive Bootstrap 5.3 + Bootstrap Icons interface with frosted glass panels, sidebar navigation, and Chart.js analytics.
+- **Glassmorphism UI**: Mobile-responsive Bootstrap 5.3 + Bootstrap Icons interface with frosted glass panels, collapsible guest mobile navbar (`<768px`), mobile-optimized IC lookup and registration forms (`inputmode="numeric"`, stacked buttons, iOS zoom prevention), collapsible admin sidebar navigation, and Chart.js analytics.
 - **Role-Based Access Control (RBAC)**:
   - **Super Administrator**: Full access including User & Role management, System Settings, Certificate Template customization, and Audit Logs.
   - **Administrator / Staff**: Granular module permissions (`events`, `participants`, `attendance`, `certificates`, `notifications`, `reports`).
@@ -135,6 +135,11 @@ event_cert/
 │   │   ├── css/glass.css
 │   │   └── js/app.js
 │   └── img/
+│       ├── templates/         # Uploaded certificate template backgrounds
+│       ├── cert_kismec_01.png
+│       ├── cert_kismec_02.png
+│       ├── cert_kismec_03.png
+│       ├── cert_kismec_templete.png
 │       ├── csm_kismec_sign.png
 │       ├── kismec.png
 │       └── signature.png
@@ -152,9 +157,9 @@ event_cert/
 
 ---
 
-## Local Development Setup (XAMPP on Windows 11)
+## Local Development Setup (XAMPP — Windows / macOS)
 
-1. **Install XAMPP** (PHP 8.2+ / 8.4) and place the project in `C:\xampp\htdocs\event_cert` (or `C:\xampp\htdocs\certificate-system`).
+1. **Install XAMPP** (PHP 8.2+ / 8.4) and place the project in `C:\xampp\htdocs\event_cert` (Windows) or `/Applications/XAMPP/xamppfiles/htdocs/event_cert` (macOS).
 2. **Start Apache and MySQL** from the XAMPP Control Panel.
 3. **Create & Import Database**:
    - Open `http://localhost/phpmyadmin`

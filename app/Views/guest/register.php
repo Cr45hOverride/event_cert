@@ -3,7 +3,7 @@ use App\Helpers\Security;
 use App\Helpers\View;
 ?>
 <div class="mx-auto" style="max-width: 720px;">
-    <div class="guest-card p-4 p-md-5">
+    <div class="guest-card p-3 p-sm-4 p-md-5">
         <div class="text-center mb-4">
             <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2 mb-3">
                 <i class="bi bi-person-plus-fill me-1"></i>Participant Self-Registration
@@ -26,9 +26,9 @@ use App\Helpers\View;
             <div class="alert alert-success glass-panel border-success-subtle mb-4">
                 <div class="mb-2"><i class="bi bi-check-circle-fill me-2"></i><?= Security::e($successMessage) ?></div>
                 <?php if (!empty($issuedCertificate) && !empty($downloadToken)): ?>
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top border-success-subtle">
-                        <span class="small">Certificate Ref: <code><?= Security::e($issuedCertificate['certificate_number']) ?></code></span>
-                        <form method="post" action="<?= View::url('download.php') ?>" class="d-inline">
+                    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2 pt-2 border-top border-success-subtle">
+                        <span class="small text-break">Certificate Ref: <code><?= Security::e($issuedCertificate['certificate_number']) ?></code></span>
+                        <form method="post" action="<?= View::url('download.php') ?>" class="d-grid d-sm-inline">
                             <?= Security::csrfField() ?>
                             <input type="hidden" name="token" value="<?= Security::e($downloadToken) ?>">
                             <button type="submit" class="btn btn-kismec btn-sm">
@@ -45,15 +45,17 @@ use App\Helpers\View;
                 <i class="bi bi-calendar-x me-2"></i>There are currently no active events open for registration.
             </div>
         <?php elseif ($step === 'check_ic' || $step === 'done'): ?>
-            <form method="post" action="<?= View::url('index.php') ?>" class="mx-auto" style="max-width: 500px;">
+            <form method="post" action="<?= View::url('index.php') ?>" class="mx-auto" style="max-width: 520px;">
                 <?= Security::csrfField() ?>
                 <input type="hidden" name="action" value="check_ic">
                 <label for="ic_number" class="form-label fw-semibold">Malaysian IC Number <span class="text-danger">*</span></label>
-                <div class="input-group input-group-lg mb-2">
-                    <span class="input-group-text bg-white"><i class="bi bi-credit-card-2-front text-primary"></i></span>
-                    <input type="text" class="form-control" id="ic_number" name="ic_number" required maxlength="14"
-                           pattern="\d{6}-\d{2}-\d{4}" placeholder="e.g. 740911-08-5839" autocomplete="off" autofocus>
-                    <button type="submit" class="btn btn-kismec px-4">
+                <div class="d-flex flex-column flex-sm-row gap-2 mb-2">
+                    <div class="input-group input-group-lg flex-grow-1">
+                        <span class="input-group-text bg-white"><i class="bi bi-credit-card-2-front text-primary"></i></span>
+                        <input type="text" class="form-control" id="ic_number" name="ic_number" required maxlength="14"
+                               inputmode="numeric" pattern="\d{6}-\d{2}-\d{4}" placeholder="e.g. 780800-01-1234" autocomplete="off" autofocus>
+                    </div>
+                    <button type="submit" class="btn btn-kismec btn-lg px-4 flex-shrink-0">
                         <i class="bi bi-arrow-right-circle me-1"></i>Continue
                     </button>
                 </div>
@@ -61,27 +63,29 @@ use App\Helpers\View;
             </form>
         <?php elseif ($step === 'existing_select_event' && $existingParticipant): ?>
             <div class="glass-panel p-3 mb-4 bg-white bg-opacity-75">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2">
+                    <div class="min-w-0 text-break">
                         <small class="text-muted text-uppercase fw-bold">Registered Participant</small>
                         <div class="h5 fw-bold mb-1"><?= Security::e($existingParticipant['full_name']) ?></div>
-                        <div class="small text-muted">
-                            <strong>IC:</strong> <code><?= Security::e($existingParticipant['ic_number']) ?></code>
+                        <div class="small text-muted d-flex flex-wrap column-gap-3 row-gap-1">
+                            <span><strong>IC:</strong> <code><?= Security::e($existingParticipant['ic_number']) ?></code></span>
                             <?php if (!empty($existingParticipant['phone'])): ?>
-                                &nbsp;&bull;&nbsp;<strong>Phone:</strong> <?= Security::e($existingParticipant['phone']) ?>
+                                <span><strong>Phone:</strong> <?= Security::e($existingParticipant['phone']) ?></span>
                             <?php endif; ?>
                             <?php if (!empty($existingParticipant['email'])): ?>
-                                &nbsp;&bull;&nbsp;<strong>Email:</strong> <?= Security::e($existingParticipant['email']) ?>
+                                <span class="text-break"><strong>Email:</strong> <?= Security::e($existingParticipant['email']) ?></span>
                             <?php endif; ?>
                             <?php if (!empty($existingParticipant['education_status'])): ?>
-                                <br><strong>Status:</strong> <?= Security::e($existingParticipant['education_status']) ?>
-                                <?php if (!empty($existingParticipant['field_of_study'])): ?>
-                                    (<?= Security::e($existingParticipant['field_of_study']) ?>)
-                                <?php endif; ?>
+                                <span class="w-100">
+                                    <strong>Status:</strong> <?= Security::e($existingParticipant['education_status']) ?>
+                                    <?php if (!empty($existingParticipant['field_of_study'])): ?>
+                                        (<?= Security::e($existingParticipant['field_of_study']) ?>)
+                                    <?php endif; ?>
+                                </span>
                             <?php endif; ?>
                         </div>
                     </div>
-                    <a href="<?= View::url('index.php') ?>" class="btn btn-sm btn-outline-secondary">Change IC</a>
+                    <a href="<?= View::url('index.php') ?>" class="btn btn-sm btn-outline-secondary flex-shrink-0">Change IC</a>
                 </div>
             </div>
 
@@ -162,7 +166,7 @@ use App\Helpers\View;
                     <div class="col-md-6">
                         <label for="phone" class="form-label fw-semibold">Phone Number</label>
                         <input type="text" class="form-control" id="phone" name="phone" maxlength="13"
-                               pattern="0\d{1,2}-\d{7,8}" placeholder="e.g. 019-4090980">
+                               inputmode="numeric" pattern="0\d{1,2}-\d{7,8}" placeholder="e.g. 019-4090980">
                         <div class="form-text">Include hyphen, e.g. 019-4090980</div>
                     </div>
                     <div class="col-md-6">

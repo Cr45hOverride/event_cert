@@ -76,7 +76,7 @@ use App\Helpers\View;
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold">IC Number <span class="text-danger">*</span></label>
-                        <input type="text" name="ic_number" class="form-control form-control-sm" required maxlength="14" pattern="\d{6}-\d{2}-\d{4}" placeholder="740911-08-5839">
+                        <input type="text" name="ic_number" class="form-control form-control-sm" required maxlength="14" pattern="\d{6}-\d{2}-\d{4}" placeholder="780800-01-1234">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold">Phone</label>
