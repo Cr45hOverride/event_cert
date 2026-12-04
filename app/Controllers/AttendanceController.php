@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Helpers\Database;
 use App\Helpers\Security;
 use App\Helpers\Session;
 use App\Helpers\View;
@@ -151,12 +152,41 @@ class AttendanceController
             $att = AttendanceModel::find($attId);
             if (!$att || (int) $att['event_id'] !== $eventId) {
                 Session::setFlash('error', 'Attendance record not found.');
-            } elseif (AttendanceModel::hasCertificate($attId)) {
+            } elseif (AttendanceModel::hasCertificate($attId) && !AuthMiddleware::isSuperAdmin()) {
                 Session::setFlash('error', 'Cannot remove participant because a certificate has already been issued.');
             } else {
-                AttendanceModel::remove($attId);
-                AuditLogModel::record((int) $user['id'], 'REMOVE', 'attendance', $attId, "Removed attendance #{$attId} from event #{$eventId}");
-                Session::setFlash('success', 'Participant removed from event.');
+                $pdo = Database::getConnection();
+                $pdo->beginTransaction();
+                try {
+                    if (AttendanceModel::hasCertificate($attId)) {
+                        $certs = Database::fetchAll(
+                            'SELECT id, pdf_path FROM certificates WHERE event_id = ? AND participant_id = ?',
+                            [(int) $att['event_id'], (int) $att['participant_id']]
+                        );
+                        $appConfig = $GLOBALS['appConfig'] ?? require dirname(__DIR__, 2) . '/config/app.php';
+                        $certDir = $appConfig['storage_path'] . '/certificates';
+                        foreach ($certs as $c) {
+                            if (!empty($c['pdf_path'])) {
+                                $file = $certDir . '/' . basename((string) $c['pdf_path']);
+                                if (is_file($file)) {
+                                    @unlink($file);
+                                }
+                            }
+                        }
+                        Database::execute(
+                            'DELETE FROM certificates WHERE event_id = ? AND participant_id = ?',
+                            [(int) $att['event_id'], (int) $att['participant_id']]
+                        );
+                    }
+                    AttendanceModel::remove($attId);
+                    $pdo->commit();
+                    AuditLogModel::record((int) $user['id'], 'REMOVE', 'attendance', $attId, "Removed attendance #{$attId} from event #{$eventId}");
+                    Session::setFlash('success', 'Attendance record removed.');
+                } catch (\Throwable $e) {
+                    $pdo->rollBack();
+                    error_log('Remove attendance error: ' . $e->getMessage());
+                    Session::setFlash('error', 'Unable to remove attendance record.');
+                }
             }
         }
 

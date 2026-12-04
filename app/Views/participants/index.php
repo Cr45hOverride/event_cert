@@ -32,6 +32,7 @@ use App\Helpers\View;
                     <th>IC Number (Masked)</th>
                     <th>Phone</th>
                     <th>Email</th>
+                    <th>Status Pendidikan</th>
                     <th>Events</th>
                     <th>Certificates</th>
                     <th class="text-end">Actions</th>
@@ -39,7 +40,7 @@ use App\Helpers\View;
             </thead>
             <tbody>
             <?php if (empty($participants)): ?>
-                <tr><td colspan="7" class="text-center text-muted py-4">No participants found.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">No participants found.</td></tr>
             <?php else: foreach ($participants as $p): ?>
                 <tr>
                     <td>
@@ -50,6 +51,16 @@ use App\Helpers\View;
                     <td><code><?= Security::e(Security::maskIc($p['ic_number_normalized'])) ?></code></td>
                     <td><?= Security::e($p['phone'] ?: '-') ?></td>
                     <td><?= Security::e($p['email'] ?: '-') ?></td>
+                    <td class="small">
+                        <?php if (!empty($p['education_status'])): ?>
+                            <div><?= Security::e($p['education_status']) ?></div>
+                            <?php if (!empty($p['field_of_study'])): ?>
+                                <span class="badge bg-info-subtle text-info-emphasis"><?= Security::e($p['field_of_study']) ?></span>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <span class="text-muted">-</span>
+                        <?php endif; ?>
+                    </td>
                     <td><span class="badge bg-primary-subtle text-primary-emphasis"><?= (int) $p['events_count'] ?></span></td>
                     <td><span class="badge bg-info text-dark"><?= (int) $p['certificates_count'] ?></span></td>
                     <td class="text-end text-nowrap">

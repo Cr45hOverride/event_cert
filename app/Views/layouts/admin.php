@@ -84,6 +84,9 @@ $flash = Session::getFlash();
             <a href="<?= View::url('settings/index.php') ?>" class="sidebar-link <?= $activeNav === 'settings' ? 'active' : '' ?>">
                 <i class="bi bi-sliders"></i><span>System Settings</span>
             </a>
+            <a href="<?= View::url('settings/designer.php') ?>" class="sidebar-link <?= $activeNav === 'designer' ? 'active' : '' ?>">
+                <i class="bi bi-aspect-ratio"></i><span>Certificate Designer</span>
+            </a>
             <a href="<?= View::url('logs/index.php') ?>" class="sidebar-link <?= $activeNav === 'logs' ? 'active' : '' ?>">
                 <i class="bi bi-shield-check"></i><span>Audit Logs</span>
             </a>

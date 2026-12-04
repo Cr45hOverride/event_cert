@@ -153,6 +153,27 @@ class GuestController
                         View::redirect('cert.php');
                     }
 
+                    // If existing participant has no education_status yet and submitted it, save it
+                    if (empty($existingParticipant['education_status']) && isset($_POST['education_status'])) {
+                        $edu = ParticipantModel::validateEducation(
+                            $_POST['education_status'] ?? null,
+                            $_POST['field_of_study'] ?? null,
+                            true
+                        );
+                        if ($edu['error'] !== null) {
+                            Session::setFlash('error', $edu['error']);
+                            View::redirect('index.php');
+                        }
+                        ParticipantModel::update($participantId, [
+                            'full_name' => $existingParticipant['full_name'],
+                            'ic_number' => $existingParticipant['ic_number'],
+                            'phone' => $existingParticipant['phone'] ?? '',
+                            'email' => $existingParticipant['email'] ?? '',
+                            'education_status' => $edu['education_status'],
+                            'field_of_study' => $edu['field_of_study'],
+                        ]);
+                    }
+
                     $attId = AttendanceModel::register($eventId, $participantId, 'Present');
                     AuditLogModel::record(
                         null,
@@ -205,6 +226,16 @@ class GuestController
                     View::redirect('index.php');
                 }
 
+                $edu = ParticipantModel::validateEducation(
+                    $_POST['education_status'] ?? null,
+                    $_POST['field_of_study'] ?? null,
+                    true
+                );
+                if ($edu['error'] !== null) {
+                    Session::setFlash('error', $edu['error']);
+                    View::redirect('index.php');
+                }
+
                 // Safely handle existing IC even if submitted directly
                 $existingParticipant = ParticipantModel::findByNormalizedIc($icNorm);
                 if ($existingParticipant) {
@@ -216,6 +247,8 @@ class GuestController
                         'ic_number' => $icNumber,
                         'phone' => mb_substr($phone, 0, 30),
                         'email' => mb_substr($email, 0, 191),
+                        'education_status' => $edu['education_status'],
+                        'field_of_study' => $edu['field_of_study'],
                     ]);
                     $displayName = $fullName;
                 }
@@ -256,6 +289,35 @@ class GuestController
             'successMessage' => $successMessage,
             'issuedCertificate' => $issuedCertificate,
             'downloadToken' => $downloadToken,
+        ], 'layouts/guest');
+    }
+
+    public function verify(): void
+    {
+        $ref = trim((string) ($_GET['ref'] ?? ''));
+        $certificate = null;
+
+        if ($ref !== '') {
+            $certId = Security::decodeCertRef($ref);
+            if ($certId !== null && $certId > 0) {
+                $certificate = Database::fetch(
+                    "SELECT c.certificate_number, c.generated_at, c.status,
+                            p.full_name, p.ic_number_normalized,
+                            e.event_name, e.start_date, e.end_date, e.location
+                     FROM certificates c
+                     JOIN participants p ON p.id = c.participant_id
+                     JOIN events e ON e.id = c.event_id
+                     WHERE c.id = ? AND c.status = 'active'
+                     LIMIT 1",
+                    [$certId]
+                );
+            }
+        }
+
+        View::render('guest/verify', [
+            'pageTitle' => 'Verify Certificate | KISMEC Digital Certificate Portal',
+            'ref' => $ref,
+            'certificate' => $certificate,
         ], 'layouts/guest');
     }
 }

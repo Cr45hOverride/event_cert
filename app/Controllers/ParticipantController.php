@@ -158,6 +158,11 @@ class ParticipantController
         $icNumber = trim((string) ($_POST['ic_number'] ?? ''));
         $phone = trim((string) ($_POST['phone'] ?? ''));
         $email = trim((string) ($_POST['email'] ?? ''));
+        $edu = ParticipantModel::validateEducation(
+            $_POST['education_status'] ?? null,
+            $_POST['field_of_study'] ?? null,
+            false
+        );
 
         if ($fullName === '' || mb_strlen($fullName) > 160) {
             Session::setFlash('error', 'Full name is required (max 160 characters).');
@@ -176,12 +181,18 @@ class ParticipantController
             Session::setFlash('error', 'Please enter a valid email address.');
             return null;
         }
+        if ($edu['error'] !== null) {
+            Session::setFlash('error', $edu['error']);
+            return null;
+        }
 
         return [
             'full_name' => $fullName,
             'ic_number' => $icNumber,
             'phone' => mb_substr($phone, 0, 30),
             'email' => mb_substr($email, 0, 191),
+            'education_status' => $edu['education_status'],
+            'field_of_study' => $edu['field_of_study'],
         ];
     }
 }

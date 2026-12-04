@@ -96,6 +96,66 @@ class Security
     }
 
     /**
+     * Strict IC mask for public verification (e.g., ******-**-**39).
+     */
+    public static function maskIcStrict(string $ic): string
+    {
+        $norm = self::normalizeIc($ic);
+        if (strlen($norm) >= 2) {
+            return '******-**-**' . substr($norm, -2);
+        }
+        return '******-**-****';
+    }
+
+    /**
+     * Encode certificate ID into an opaque, tamper-proof URL-safe token for QR verification.
+     */
+    public static function encodeCertRef(int $certId): string
+    {
+        $key = self::certRefKey();
+        $iv = random_bytes(16);
+        $cipher = openssl_encrypt((string) $certId, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+        $mac = hash_hmac('sha256', $iv . $cipher, $key, true);
+        return rtrim(strtr(base64_encode($iv . $mac . $cipher), '+/', '-_'), '=');
+    }
+
+    /**
+     * Decode and verify an opaque QR verification token back to a certificate ID.
+     */
+    public static function decodeCertRef(string $token): ?int
+    {
+        $b64 = strtr(trim($token), '-_', '+/');
+        $pad = strlen($b64) % 4;
+        if ($pad > 0) {
+            $b64 .= str_repeat('=', 4 - $pad);
+        }
+        $raw = base64_decode($b64, true);
+        if ($raw === false || strlen($raw) <= 48) {
+            return null;
+        }
+        $iv = substr($raw, 0, 16);
+        $mac = substr($raw, 16, 32);
+        $cipher = substr($raw, 48);
+        $key = self::certRefKey();
+        $expectedMac = hash_hmac('sha256', $iv . $cipher, $key, true);
+        if (!hash_equals($expectedMac, $mac)) {
+            return null;
+        }
+        $plain = openssl_decrypt($cipher, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+        if ($plain === false || !ctype_digit($plain)) {
+            return null;
+        }
+        return (int) $plain;
+    }
+
+    private static function certRefKey(): string
+    {
+        $db = require dirname(__DIR__, 2) . '/config/database.php';
+        $seed = ($db['database'] ?? 'kismec') . '|' . ($db['username'] ?? 'root') . '|kismec_qr_v1';
+        return hash('sha256', $seed, true);
+    }
+
+    /**
      * Format Malaysian phone number with hyphen (e.g. 019-4090980, 011-12345678).
      */
     public static function formatPhone(?string $phone): string

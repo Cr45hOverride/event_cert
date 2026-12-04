@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS `participants` (
   `ic_number_normalized` VARCHAR(20) NOT NULL,
   `phone` VARCHAR(30) NULL,
   `email` VARCHAR(191) NULL,
+  `education_status` VARCHAR(60) NULL,
+  `field_of_study` VARCHAR(40) NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

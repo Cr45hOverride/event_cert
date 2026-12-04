@@ -91,7 +91,8 @@ class ReportController
         }
 
         if ($type === 'attendance') {
-            $sql = 'SELECT e.event_name, e.start_date, e.end_date, p.full_name, p.ic_number_normalized, p.email, p.phone,
+            $sql = 'SELECT e.event_name, e.start_date, e.end_date, p.full_name, p.ic_number_normalized,
+                           p.education_status, p.field_of_study, p.email, p.phone,
                            a.attendance_status, a.attendance_date,
                            IFNULL(c.certificate_number, "Not Issued") AS certificate_number
                     FROM attendance a

@@ -10,6 +10,12 @@ use App\Helpers\View;
                 <strong>IC:</strong> <code><?= Security::e($participant['ic_number']) ?></code>
                 &nbsp;&bull;&nbsp;<strong>Phone:</strong> <?= Security::e($participant['phone'] ?: '-') ?>
                 &nbsp;&bull;&nbsp;<strong>Email:</strong> <?= Security::e($participant['email'] ?: '-') ?>
+                <?php if (!empty($participant['education_status'])): ?>
+                    &nbsp;&bull;&nbsp;<strong>Status:</strong> <?= Security::e($participant['education_status']) ?>
+                    <?php if (!empty($participant['field_of_study'])): ?>
+                        (<?= Security::e($participant['field_of_study']) ?>)
+                    <?php endif; ?>
+                <?php endif; ?>
             </div>
         </div>
         <a href="<?= View::url('participants/edit.php?id=' . (int) $participant['id']) ?>" class="btn btn-outline-primary btn-sm">

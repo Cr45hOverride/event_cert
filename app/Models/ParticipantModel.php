@@ -8,6 +8,57 @@ use App\Helpers\Security;
 
 class ParticipantModel
 {
+    public const EDUCATION_STATUSES = [
+        'Masih Bersekolah',
+        'Tamat Sekolah',
+        'Masih belajar Tahap Sijil',
+        'Lepasan Sijil',
+        'Lepasan Diploma',
+        'Lepasan Ijazah',
+    ];
+
+    public const FIELD_REQUIRED_STATUSES = [
+        'Masih belajar Tahap Sijil',
+        'Lepasan Sijil',
+        'Lepasan Diploma',
+        'Lepasan Ijazah',
+    ];
+
+    public const FIELDS_OF_STUDY = [
+        'Engineering',
+        'Bukan Engineering',
+    ];
+
+    /**
+     * Validate and normalize education_status and conditional field_of_study.
+     * Returns ['error' => ?string, 'education_status' => ?string, 'field_of_study' => ?string].
+     */
+    public static function validateEducation(?string $status, ?string $field, bool $required = true): array
+    {
+        $status = trim((string) $status);
+        $field = trim((string) $field);
+
+        if ($status === '') {
+            if ($required) {
+                return ['error' => 'Sila pilih status pendidikan peserta.', 'education_status' => null, 'field_of_study' => null];
+            }
+            return ['error' => null, 'education_status' => null, 'field_of_study' => null];
+        }
+
+        if (!in_array($status, self::EDUCATION_STATUSES, true)) {
+            return ['error' => 'Pilihan status pendidikan tidak sah.', 'education_status' => null, 'field_of_study' => null];
+        }
+
+        if (in_array($status, self::FIELD_REQUIRED_STATUSES, true)) {
+            if (!in_array($field, self::FIELDS_OF_STUDY, true)) {
+                return ['error' => 'Sila pilih bidang pengajian (Engineering atau Bukan Engineering).', 'education_status' => null, 'field_of_study' => null];
+            }
+            return ['error' => null, 'education_status' => $status, 'field_of_study' => $field];
+        }
+
+        // Masih Bersekolah / Tamat Sekolah -> no extra field needed
+        return ['error' => null, 'education_status' => $status, 'field_of_study' => null];
+    }
     public static function list(string $search = ''): array
     {
         $where = '1=1';
@@ -52,14 +103,16 @@ class ParticipantModel
         $icFormatted = Security::formatIc($icNorm);
         $phoneFormatted = Security::formatPhone($data['phone'] ?? '');
         return Database::insert(
-            'INSERT INTO participants (full_name, ic_number, ic_number_normalized, phone, email)
-             VALUES (?, ?, ?, ?, ?)',
+            'INSERT INTO participants (full_name, ic_number, ic_number_normalized, phone, email, education_status, field_of_study)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['full_name'],
                 $icFormatted,
                 $icNorm,
                 $phoneFormatted ?: null,
                 $data['email'] ?: null,
+                $data['education_status'] ?? null,
+                $data['field_of_study'] ?? null,
             ]
         );
     }
@@ -70,13 +123,15 @@ class ParticipantModel
         $icFormatted = Security::formatIc($icNorm);
         $phoneFormatted = Security::formatPhone($data['phone'] ?? '');
         Database::execute(
-            'UPDATE participants SET full_name = ?, ic_number = ?, ic_number_normalized = ?, phone = ?, email = ? WHERE id = ?',
+            'UPDATE participants SET full_name = ?, ic_number = ?, ic_number_normalized = ?, phone = ?, email = ?, education_status = ?, field_of_study = ? WHERE id = ?',
             [
                 $data['full_name'],
                 $icFormatted,
                 $icNorm,
                 $phoneFormatted ?: null,
                 $data['email'] ?: null,
+                $data['education_status'] ?? null,
+                $data['field_of_study'] ?? null,
                 $id,
             ]
         );

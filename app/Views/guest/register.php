@@ -73,6 +73,12 @@ use App\Helpers\View;
                             <?php if (!empty($existingParticipant['email'])): ?>
                                 &nbsp;&bull;&nbsp;<strong>Email:</strong> <?= Security::e($existingParticipant['email']) ?>
                             <?php endif; ?>
+                            <?php if (!empty($existingParticipant['education_status'])): ?>
+                                <br><strong>Status:</strong> <?= Security::e($existingParticipant['education_status']) ?>
+                                <?php if (!empty($existingParticipant['field_of_study'])): ?>
+                                    (<?= Security::e($existingParticipant['field_of_study']) ?>)
+                                <?php endif; ?>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <a href="<?= View::url('index.php') ?>" class="btn btn-sm btn-outline-secondary">Change IC</a>
@@ -82,6 +88,28 @@ use App\Helpers\View;
             <form method="post" action="<?= View::url('index.php') ?>">
                 <?= Security::csrfField() ?>
                 <input type="hidden" name="action" value="register_existing">
+                <?php if (empty($existingParticipant['education_status'])): ?>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="education_status" class="form-label fw-semibold">Status Pendidikan <span class="text-danger">*</span></label>
+                            <select class="form-select" id="education_status" name="education_status" required>
+                                <option value="">-- Pilih Status --</option>
+                                <?php foreach (\App\Models\ParticipantModel::EDUCATION_STATUSES as $st): ?>
+                                    <option value="<?= Security::e($st) ?>"><?= Security::e($st) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-none" id="fieldOfStudyWrap">
+                            <label for="field_of_study" class="form-label fw-semibold">Bidang Pengajian <span class="text-danger">*</span></label>
+                            <select class="form-select" id="field_of_study" name="field_of_study">
+                                <option value="">-- Pilih Bidang --</option>
+                                <?php foreach (\App\Models\ParticipantModel::FIELDS_OF_STUDY as $fld): ?>
+                                    <option value="<?= Security::e($fld) ?>"><?= Security::e($fld) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <div class="mb-4">
                     <label for="event_id" class="form-label fw-semibold">Select Event <span class="text-danger">*</span></label>
                     <select class="form-select" id="event_id" name="event_id" required>
@@ -130,7 +158,7 @@ use App\Helpers\View;
                     </div>
                 </div>
 
-                <div class="row g-3 mb-4">
+                <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label for="phone" class="form-label fw-semibold">Phone Number</label>
                         <input type="text" class="form-control" id="phone" name="phone" maxlength="13"
@@ -144,11 +172,51 @@ use App\Helpers\View;
                     </div>
                 </div>
 
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="education_status" class="form-label fw-semibold">Status Pendidikan <span class="text-danger">*</span></label>
+                        <select class="form-select" id="education_status" name="education_status" required>
+                            <option value="">-- Pilih Status --</option>
+                            <?php foreach (\App\Models\ParticipantModel::EDUCATION_STATUSES as $st): ?>
+                                <option value="<?= Security::e($st) ?>"><?= Security::e($st) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-none" id="fieldOfStudyWrap">
+                        <label for="field_of_study" class="form-label fw-semibold">Bidang Pengajian <span class="text-danger">*</span></label>
+                        <select class="form-select" id="field_of_study" name="field_of_study">
+                            <option value="">-- Pilih Bidang --</option>
+                            <?php foreach (\App\Models\ParticipantModel::FIELDS_OF_STUDY as $fld): ?>
+                                <option value="<?= Security::e($fld) ?>"><?= Security::e($fld) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
                 <button type="submit" class="btn btn-kismec w-100 py-2">
                     <i class="bi bi-check-circle me-2"></i>Submit Registration &amp; Get Certificate
                 </button>
             </form>
         <?php endif; ?>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const statusEl = document.getElementById('education_status');
+            const wrapEl = document.getElementById('fieldOfStudyWrap');
+            const fieldEl = document.getElementById('field_of_study');
+            const needField = <?= json_encode(\App\Models\ParticipantModel::FIELD_REQUIRED_STATUSES) ?>;
+            if (statusEl && wrapEl && fieldEl) {
+                const toggleField = () => {
+                    const show = needField.includes(statusEl.value);
+                    wrapEl.classList.toggle('d-none', !show);
+                    fieldEl.required = show;
+                    if (!show) fieldEl.value = '';
+                };
+                statusEl.addEventListener('change', toggleField);
+                toggleField();
+            }
+        });
+        </script>
 
         <div class="text-center mt-4 pt-3 border-top border-secondary-subtle">
             <a href="<?= View::url('cert.php') ?>" class="text-decoration-none fw-semibold">

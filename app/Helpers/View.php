@@ -27,25 +27,25 @@ class View
         exit;
     }
 
-    public static function render(string $view, array $data = [], ?string $layout = 'layouts/admin'): void
+    public static function render(string $_view, array $_data = [], ?string $_layout = 'layouts/admin'): void
     {
         $viewsDir = dirname(__DIR__) . '/Views/';
-        $viewFile = $viewsDir . str_replace('.', '/', $view) . '.php';
+        $viewFile = $viewsDir . str_replace('.', '/', $_view) . '.php';
 
         if (!is_file($viewFile)) {
-            throw new \RuntimeException("View not found: {$view}");
+            throw new \RuntimeException("View not found: {$_view}");
         }
 
-        extract($data, EXTR_SKIP);
+        extract($_data, EXTR_SKIP);
 
         ob_start();
         require $viewFile;
         $content = ob_get_clean();
 
-        if ($layout !== null) {
-            $layoutFile = $viewsDir . $layout . '.php';
+        if ($_layout !== null) {
+            $layoutFile = $viewsDir . $_layout . '.php';
             if (!is_file($layoutFile)) {
-                throw new \RuntimeException("Layout not found: {$layout}");
+                throw new \RuntimeException("Layout not found: {$_layout}");
             }
             require $layoutFile;
         } else {

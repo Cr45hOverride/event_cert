@@ -166,8 +166,10 @@ use App\Helpers\View;
                                     Mark Absent
                                 </button>
                             <?php endif; ?>
-                            <?php if (empty($row['certificate_id'])): ?>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeAttendance(<?= (int) $row['id'] ?>)" title="Remove">
+                            <?php if (empty($row['certificate_id']) || \App\Middleware\AuthMiddleware::isSuperAdmin()): ?>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        onclick="removeAttendance(<?= (int) $row['id'] ?>, <?= !empty($row['certificate_id']) ? 'true' : 'false' ?>)"
+                                        title="Delete Attendance Record">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             <?php endif; ?>
@@ -209,8 +211,11 @@ function markSingleAttendance(id, status) {
     document.getElementById('singleAttStatus').value = status;
     document.getElementById('singleMarkForm').submit();
 }
-function removeAttendance(id) {
-    if (confirm('Remove this participant from the event?')) {
+function removeAttendance(id, hasCert) {
+    const msg = hasCert
+        ? 'Delete this attendance record? Its issued certificate for this event will also be deleted.'
+        : 'Remove this participant from the event?';
+    if (confirm(msg)) {
         document.getElementById('removeAttId').value = id;
         document.getElementById('removeAttForm').submit();
     }

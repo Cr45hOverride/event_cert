@@ -9,7 +9,12 @@ use App\Helpers\View;
         <!-- Certificate & Template Settings -->
         <div class="col-lg-6">
             <div class="glass-card p-4 h-100">
-                <h2 class="h6 fw-bold mb-3"><i class="bi bi-award me-2 text-primary"></i>Certificate Template &amp; Numbering</h2>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-award me-2 text-primary"></i>Certificate Template &amp; Numbering</h2>
+                    <a href="<?= View::url('settings/designer.php') ?>" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-aspect-ratio me-1"></i>Open Visual Designer
+                    </a>
+                </div>
                 <div class="row g-2 mb-3">
                     <div class="col-md-5">
                         <label class="form-label small fw-semibold">Reference Prefix</label>
